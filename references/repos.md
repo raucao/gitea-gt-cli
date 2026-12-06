@@ -65,7 +65,8 @@ gt repo clone alice/project -- --branch develop --recurse-submodules
 
 `--source`/`--push` publish a local repo; `--template` copies another and its
 content/hooks/labels/topics by default; `--auto-init` adds a first commit from
-the README/gitignore/license templates.
+the README/gitignore/license templates. A name that starts with `/` needs an
+owner, given as `OWNER/NAME` or with `--org`.
 
 ```bash
 gt repo create project --private --auto-init --license MIT
@@ -160,7 +161,8 @@ message, name, protected, required_approvals, sha, updated_at`.
   [--block-on-rejected-reviews]` — by default nobody pushes directly and PRs
   need one approval. `--pattern` protects every matching branch; existing rules
   change only the named settings. An empty `--allow-push=` lets nobody push,
-  and an empty `--status-check=` stops requiring status checks.
+  and an empty `--status-check=` stops requiring status checks. `--dry-run`
+  shows the update an existing rule would get.
 - `unprotect <branch>... [-y]`.
 - `protection list` / `protection view <rule>` — the rules in the order Gitea
   applies them: branch or pattern, required approvals, who may push directly
@@ -201,10 +203,11 @@ gt browse [<number> | <path>[:<line>] | <commit-sha>] [flags]
 ```
 
 Open the repository, or one of its issues, pull requests, files, directories or
-commits, in the browser. A number opens that issue or PR, and a hex SHA of at
-least 7 characters that commit; anything else is a path, opened on the default
-branch unless `-b/--branch` or `-c/--commit` selects another. In a clone a path
-is relative to the working directory, otherwise to the repository root. Append
+commits, in the browser. A number opens that issue or PR (it must be at least
+1), and a hex SHA of at least 7 characters that commit; anything else is a path,
+opened on the default branch unless `-b/--branch` or `-c/--commit` selects
+another. In a clone a path is relative to the working directory, otherwise to
+the repository root. Append
 `:LINE` or `:START-END` to a file path to select lines.
 
 Flags: `-a/--actions`, `-p/--projects`, `-r/--releases`, `-s/--settings`,

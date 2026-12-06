@@ -30,7 +30,8 @@ extra requests and are read only when the output names them.
 - `list [<ref>] [-L n] [--page n] [--path file-or-dir] [--not ref]` — commits
   reachable from the ref (default: the default branch), newest first. `--path`
   keeps commits that changed a file or directory; `--not` leaves out commits
-  the other ref has too.
+  the other ref has too. An empty repository, and a `--path` that no commit
+  changed, list no commits; a missing ref is named.
 - `view <ref> [-w]` — message, author, signature check and changed files.
 - `diff <ref> [--color auto|always|never] [--path pattern]...
   [-e|--exclude pattern]... [--name-only] [--name-status] [--stat] [--patch]
@@ -51,7 +52,8 @@ gt commit diff 3f2a9c1 --patch > fix.patch
 ### compare
 
 `compare {<base>...<head> | <base> <head>}` — the commits `<head>` has that
-`<base>` does not, i.e. what a pull request into `<base>` would bring. JSON:
+`<base>` does not, i.e. what a pull request into `<base>` would bring. More than
+one `...` segment is refused before any request. JSON:
 `base, commits, head, total_commits`.
 
 ```bash

@@ -90,7 +90,8 @@ gt run logs 34 --output logs.zip
 `download [<run-id>] [-n|--name artifact] [-D|--dir dir] [-O|--output path|-]
 [--zip] [--clobber] [--skip-existing]` — extracts each artifact into a
 directory named after it; a single `--name` extracts into the destination
-itself; `--zip` keeps archives.
+itself; `--zip` keeps archives. Artifact entries that differ only in case are
+refused before extracting, since the filesystem could not keep them apart.
 
 ```bash
 gt run download 34

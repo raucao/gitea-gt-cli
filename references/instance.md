@@ -17,12 +17,13 @@ without the path for chat services); `view --reveal-url` shows a URL whole.
 Signing secrets and authorization headers are never shown.
 
 **JSON fields:** `active, branch_filter, content_type, created_at, events, id,
-type, updated_at, url`.
+name, type, updated_at, url`.
 
 - `create [<url>] [--type {gitea|gogs|slack|discord|dingtalk|telegram|msteams|feishu|matrix|wechatwork|packagist}]
-  [--events push,issues,...] [--branch-filter glob] [--active[=false]]
+  [--events push,issues,...] [--branch-filter glob] [--active[=false]] [--name NAME]
   [--secret-file file|-] [--authorization-header-file file|-] [--config k=v]`
-- `edit <id>` — only the flags you pass change; Gitea drops the stored
+- `edit <id>` — only the flags you pass change; `--name NAME` renames the
+  webhook and `--name=` clears the name. Gitea drops the stored
   authorization header on every edit, so pass it again (or `--clear-authorization`).
   Signing secrets cannot be changed: recreate the webhook.
 - `list [-L n] [--page n]` (alias `ls`), `view <id> [--reveal-url]`,
@@ -120,10 +121,13 @@ gt gpg-key verify 3 token.asc
 
 ## schema
 
-`gt schema [<command>...]` prints the JSON fields of every command (or the named
-ones) as JSON: `schema_version` and `commands[]`, each with `command` and
-`fields[]` of `name`, `type`, `nullable`, `format` and `items`. `format:
-date-time` marks timestamps. `--jq` filters the report; there is no `--json`.
+`gt schema [<command>...]` prints the JSON fields of every command that outputs
+JSON with fixed fields (or the named ones) as JSON: `schema_version` and
+`commands[]`, each with `command` and `fields[]` of `name`, `type`, `nullable`,
+`format` and `items`. `format: date-time` marks timestamps. Commands whose fields
+vary, such as `gt config get` (the field is named after the requested key), and
+preview commands such as `gt skill` are not listed: their help says so. `--jq`
+filters the report; there is no `--json`.
 
 ```bash
 gt schema issue list
@@ -155,7 +159,9 @@ checked-out branch.
 | `--silent`, `--verbose` | No body / request+response to stderr |
 | `--dry-run` | Show the write requests instead of sending them |
 
-Non-2xx responses print the body and fail with the HTTP status.
+Non-2xx responses print the body, keep it in `--output-file` too, and fail with
+the HTTP status; an unreadable `-F @file` or `--input` file fails with exit 1
+before any request.
 
 ```bash
 gt api repos/{owner}/{repo}/issues -f state=open
@@ -179,11 +185,17 @@ config dir). `gt config path` prints both files.
   settings), `set <key> <value> [--host URL] [--user NAME]`.
 - Preference keys: `default_host`, `git_protocol`, `editor`, `prompt`, `pager`,
   `browser`, `color`, `hyperlinks`, `markdown`, `remote`, `http_timeout`,
-  `extensions`, `extension_hosts`, `extension_owners`, `aliases`; instance
+  `extensions`, `extension_hosts`, `extension_owners`, `update_notifier`,
+  `aliases`; instance
   (`--host`): `user`, `ssh_host`, `insecure`, `git_protocol`,
   `oauth_client_id`, `headers`, `client_cert`, `client_key`; account (`--host`
   + `--user`): `ssh_key`, `ssh_agent`, `ssh_certificate_principal`,
   `ssh_key_fingerprint`.
+
+`update_notifier enabled|disabled` controls the release check after a command
+(`disabled` turns it off for good); `GITEA_CLI_NO_UPDATE_NOTIFIER` still works,
+and `gt config get update_notifier --show-source` names the environment variable
+as the source when it did.
 
 `gt` reads settings files written by a later version or holding settings it
 does not know, and keeps those settings when it rewrites the file, so several
@@ -255,8 +267,12 @@ restricted, url, username, visibility, website`.
   `user delete <username> [--purge] [-y]`, `user rename <username>
   <new-username>`, `user key {create|delete}`, `user badge
   {add|delete|list}`.
-- `org {list|create}` — `org create <name> --owner USER [...]` creates an
-  organization for a user; `org list` shows every organization.
+- `org {list|create}` — `org create <name> --owner USER [--full-name NAME]
+  [-d description] [--location LOC] [--website URL]
+  [--visibility {public|limited|private}]
+  [--repo-admins-can-change-team-access[=false]]` creates an organization for a
+  user; `org list` shows every organization. Unlike the admin endpoint, `gt`
+  applies `--repo-admins-can-change-team-access`.
 - `cron {list|run <task>}` — list scheduled tasks or start one now.
 - `email list [--query text]` — email addresses of all accounts.
 

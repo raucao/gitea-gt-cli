@@ -98,8 +98,9 @@ curl -H "Authorization: token $(gt auth token)" https://gitea.com/api/v1/user
 `gt doctor [-R ...] [--json fields]` checks the setup commands in this directory
 use: settings files, the instance and its headers, whether it answers, the
 account and credential, the repository, and git. Each problem names the command
-that fixes it; `gt doctor` fails when a check fails. JSON fields: `checks,
-host, host_source, repo, repo_source, user, user_source`.
+that fixes it; `gt doctor` fails when a check fails, but only **warns** when
+`GITEA_TOKEN` lacks `read:user` (commands that need the account still exit 4).
+JSON fields: `checks, host, host_source, repo, repo_source, user, user_source`.
 
 ```bash
 gt doctor

@@ -2,7 +2,7 @@
 
 End-to-end recipes for common tasks. For per-command flags and JSON fields, read
 the group file in this directory (listed in SKILL.md's command map). All flags
-are from `gt` 2.0.0; `gt <cmd> --help` is authoritative.
+are from `gt` 2.1.0; `gt <cmd> --help` is authoritative.
 
 ## Issue lifecycle
 
@@ -132,6 +132,19 @@ gt upgrade                    # self-upgrade (verified checksum)
 ```
 
 See [extensions.md](extensions.md).
+
+## Install an agent skill
+
+```bash
+gt skill install alice/agent-skills git-commit          # one skill, project scope
+gt skill list --agent claude-code                       # what is installed
+gt skill update --dry-run                               # newer versions available
+gt skill preview alice/agent-skills documentation-writer
+```
+
+`gt skill` is a preview and installs instructions an agent later follows: preview
+a skill before installing it, and install only from repositories you trust. See
+[skills.md](skills.md).
 
 ## Machine-readable output: JSON and CSV
 

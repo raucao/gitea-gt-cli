@@ -66,7 +66,8 @@ gt release asset edit v1.0.0 tool-linux --name gt-linux-amd64
 - `edit <tag>... [-t title] [-n notes] [-F notes-file] [-e] [-d] [-p]
   [--tag new-tag] [--target ref]` — **without flags on a terminal, a form starts
   from each release's current values and sends only what changed**. `--tag`
-  changes the tag of a single release.
+  changes the tag of a single release. `--target` is refused for a published
+  release whose tag already exists, which Gitea would not move.
 - `publish <tag>...` — publish draft releases.
 - `delete <tag>... [--delete-tag] [-y]` — the tag stays unless `--delete-tag`.
 - `list [--exclude-drafts] [--exclude-pre-releases] [--order {asc|desc}]

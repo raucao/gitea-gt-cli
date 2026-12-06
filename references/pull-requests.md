@@ -37,6 +37,9 @@ them.
 `-B/--base branch`, `-H/--head branch|OWNER:BRANCH`, `-d/--draft`,
 `-S/--search`, `--sort`, `-L/--limit`, `--page`, `--select`, `-w/--web`.
 
+`--assignee` and `--author` must name a user; an unknown one fails instead of
+listing nothing.
+
 `review_decision` is `changes_requested`, `approved`, `review_required` or
 empty. When the base branch's protection requires approvals, the decision
 counts official approvals as Gitea does for merging.
@@ -65,10 +68,12 @@ head branch), `--agit` (+ `--topic`), `-w/--web`, `-y/--yes`.
 Creates from the current branch, or `--head`. Pushes a not-yet-remote branch
 after a confirmation (`--yes` in CI). A branch without a same-named upstream
 goes to the fork when origin is a fork, or to the only remote of your own fork;
-otherwise to the repository's remote. Any flag skips the interactive questions;
-the title is then `--title`, else the commit message of a single-commit branch,
-else the branch name. When an open PR already exists for the same branches,
-`create` links it instead of opening a new one.
+otherwise to the repository's remote. A head branch that is behind its remote
+copy is not pushed. An empty `--title` and your own login as `--reviewer` are
+refused before the pull request is created. Any flag skips the interactive
+questions; the title is then `--title`, else the commit message of a
+single-commit branch, else the branch name. When an open PR already exists for
+the same branches, `create` links it instead of opening a new one.
 
 A `-b`/`--body` value is normal paragraphs: do not hard-wrap it, and unwrap text
 copied from a commit message first (see SKILL.md's "Writing text for Gitea").
@@ -110,10 +115,11 @@ also takes the Gitea-only styles and has no short form. Without a method,
 `gt` uses the repository's style. Other flags: `--auto` (merge once required
 checks succeed), `--disable-auto` (cancel a scheduled merge and merge nothing),
 `-d/--delete-branch` (also deletes the local head branch when checked out,
-switching to the base), `-t/--subject`, `-b/--body`, `-F/--body-file`,
-`-e/--editor`, `--admin` (merge although the branch protection is not met, if
-Gitea lets you bypass it), `--match-head-commit SHA` (merge only while the head
-is still that commit, else exit **6**), `--dry-run`.
+switching to the base), `-t/--subject`, `-b/--body`, `-F/--body-file` (word the
+merge or squash commit; refused for `--rebase` and fast-forward-only, which make
+no commit), `-e/--editor`, `--admin` (merge although the branch protection is
+not met, if Gitea lets you bypass it), `--match-head-commit SHA` (merge only
+while the head is still that commit, else exit **6**), `--dry-run`.
 
 For a PR merged outside Gitea, `--method manually-merged --commit SHA` marks it
 as merged by that commit of the base branch; the repository must allow it
@@ -142,7 +148,8 @@ official, stale, state, submitted_at, team, url`.
 `request` and `cancel-request` take `-r/--reviewer` — users, or teams as
 `ORG/TEAM` of the repository's organization. `reply <number> <comment-id>`,
 `resolve`/`unresolve [... <comment-id>]`, and `dismiss`/`undismiss <number>
-<review-id>` act on inline conversations and reviews; `comments` lists inline
+<review-id>` act on inline conversations and reviews; `resolve`/`unresolve`
+check that the comment belongs to the pull request, and `comments` lists inline
 comments (`--review ID` limits them to one review).
 
 On a terminal, no type opens an interactive review that can annotate the diff in
@@ -204,7 +211,8 @@ gt pr update-branch 13 --rebase
   (`--add-reviewer`/`--remove-reviewer`, `--add-blocked-by`,
   `--remove-blocked-by`, `--add-blocking`, `--remove-blocking`, …), or
   `--set-*` to replace; `--allow-maintainer-edit[=false]`, `--draft`,
-  `--ready`. Reviewers can be teams as `ORG/TEAM`. **Without flags on a
+  `--ready`. The head branch of the pull request cannot be its new base.
+  Reviewers can be teams as `ORG/TEAM`. **Without flags on a
   terminal a form starts from the current values and sends only what changed**.
 - `lock [{...}] [-r reason]` / `unlock`, `pin` / `unpin`, `delete` (alias `rm`)
   — moderation and removal. `delete` keeps the branches; a branch names only an

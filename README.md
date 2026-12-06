@@ -4,7 +4,7 @@ An [Agent Skill](https://agentskills.io) for **`gt`**, the official Gitea CLI
 (the successor to `tea`), covering repositories, branches, commits, tags,
 issues, pull requests, reviews, projects, releases, Actions
 runs/workflows/runners, secrets, variables, packages, organizations, extensions,
-and authentication.
+agent skills, and authentication.
 
 ## Install
 
@@ -47,6 +47,7 @@ The skill is the repository root:
 │   ├── ci-config.md          # secret, variable, package
 │   ├── discovery.md          # activity, search, status, notification, time
 │   ├── instance.md           # config, api, alias, completion, schema, webhook, wiki, ssh-key, gpg-key, admin
+│   ├── skills.md             # skill (install, list, preview, update) — preview
 │   └── extensions.md         # extension, upgrade
 ├── README.md
 └── LICENSE
@@ -57,13 +58,16 @@ so the agent loads only the detail it needs.
 
 ## Requirements
 
-- `gt` 2.0.0 or newer (`gt version`)
+- `gt` 2.1.0 or newer (`gt version`)
 - A Gitea instance running **28 or newer**
 
 Install `gt` itself from the official source:
 [gitea.com/gitea/cli](https://gitea.com/gitea/cli) (releases, install script and
 source) or [dl.gitea.com/gitea-cli](https://dl.gitea.com/gitea-cli/) (prebuilt
 binaries); `gt upgrade` keeps it current.
+
+`gt` 2.1.0 and newer can also install agent skills straight from a repository
+(`gt skill install`); see [references/skills.md](references/skills.md).
 
 ## License
 

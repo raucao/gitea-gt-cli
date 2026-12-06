@@ -122,8 +122,11 @@ instead. A `gt` built with `go install` cannot upgrade itself; install a release
 instead.
 
 After a command, `gt` tells you, at most once a day, when a newer release is
-out. It stays quiet in CI and when stdout or stderr is not a terminal;
-`GITEA_CLI_NO_UPDATE_NOTIFIER` turns the check off.
+out. It stays quiet in CI and when stdout or stderr is not a terminal. Turn the
+check off for good with `gt config set update_notifier disabled`, or with
+`GITEA_CLI_NO_UPDATE_NOTIFIER`; `gt config get update_notifier --show-source`
+names the environment variable as the source when it did. See
+[instance.md](instance.md) for `config`.
 
 ```bash
 gt upgrade
