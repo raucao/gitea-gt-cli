@@ -15,9 +15,10 @@ gt org <command>
 **JSON fields:** `description, full_name, id, location, name,
 repo_admin_change_team_access, visibility, website`.
 
-- `list [--all] [--username user] [-L n] [--page n]` — your memberships by
-  default, another user's with `--username`, every visible organization with
-  `--all`.
+- `list [--all] [--query text] [--username user] [-L n] [--page n]` — your
+  memberships by default, another user's with `--username`, every visible
+  organization with `--all`. With `--all`, `--query` filters by name or full
+  name (requires Gitea 29 or newer).
 - `view <org>`
 - `create <name> [-d description] [--full-name NAME] [--location LOC]
   [--website URL] [--visibility {public|limited|private}]

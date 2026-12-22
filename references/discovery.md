@@ -67,29 +67,38 @@ gt notification watch --type pull --json id,repository,title --timeout 0 | ./not
 
 ```text
 gt search <command>
-  issue  pr  repo
+  code  issue  pr  repo
 ```
 
 Searches the selected instance within what your account can see. Words match
 titles and bodies. `search issue`/`search pr` accept `--assignee`,
 `--author`, `--mentions` (a user or `@me`; other users require `--repo`),
 `-l/--label`, `-m/--milestone`, `--owner`, `--since/--until`, `-s/--state`,
-`--team` (requires `--owner`), `-L`, `--page`; `search pr` adds
-`--review-requested`, `--reviewed` (instance-wide). Several `--label` names
-require `-R`/`--repo`.
+`--team` (requires `--owner`), `-L`, `--page`; `search issue` adds
+`--include-prs`, and `search pr` adds `--merged[=false]`, `--review-requested`,
+`--reviewed` (instance-wide). Several `--label` names require `-R`/`--repo`.
 
+- `search code <query>... [--ref ref] [-L n] [--page n]` — search files across
+  every readable repository (or one with `--repo`; `--ref` searches a branch,
+  tag or commit of `--repo`). Supports `path:DIR`, `language:NAME`,
+  `repo:OWNER/NAME`, `user:NAME`, `org:NAME`, `"exact phrases"`, and `/regexp/`
+  (repository search). Instance-wide search needs the code indexer. Requires
+  Gitea 29 or newer. JSON: `language, matches, path, repository, url`.
 - `search repo [<query>...] [--topic] [--owner OWNER] [--type {fork|source|mirror}]
-  [--archived[=false]] [--private[=false]] [--sort {alpha|created|updated|size|id}]
-  [--order {asc|desc}] [-L n] [--page n]`
-- Aliases: `search issues`, `search prs`.
+  [--archived[=false]] [--private[=false]]
+  [--sort {alpha|created|updated|size|stars|forks|id}] [--order {asc|desc}]
+  [-L n] [--page n]`
+- Aliases: `search issues`, `search prs`, `search repos`.
 
 **JSON fields** (`search issue`/`pr`): `author, body, created_at, id, number,
 repository, state, title, type, updated_at, url`.
 
 ```bash
+gt search code "http.ListenAndServe" language:go
+gt search code "/TODO:.*/" -R alice/project --ref develop
 gt search repo command line
 gt search repo --owner acme --archived
-gt search issue "login error"
+gt search issue "login error" --include-prs
 gt search issue crash -R alice/project --label bug --milestone v1.0
 gt search pr --review-requested
 ```

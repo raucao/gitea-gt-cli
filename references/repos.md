@@ -122,15 +122,22 @@ gt repo set-default --unset
   {merge|rebase|rebase-merge|squash|fast-forward-only}`,
   `--allow-merge-commit`, `--allow-rebase`, `--allow-squash`,
   `--delete-branch-on-merge`, `--allow-manual-merge`,
-  `--autodetect-manual-merge`, `--dry-run`.
+  `--autodetect-manual-merge`, `--issue-creation {reader|member|writer}`,
+  `--pull-request-creation {reader|member|writer}`,
+  `--squash-message {pr-body|commit-messages|blank}` (the last three require
+  Gitea 29 or newer), `--dry-run`.
 - `delete [<repo>] [-y|--yes] [--dry-run]`, `rename <new-name>`,
-  `transfer <new-owner> [--team NAME]`, `archive [--dry-run]`,
-  `unarchive`.
-- `migrate [<clone-url>] [--service {git|gitea|gitlab|gogs|github}]
-  [--owner OWNER] [--mirror] [--mirror-interval 8h] [--issues] [--labels]
-  [--milestones] [--pull-requests] [--releases] [--wiki] [--lfs]
-  [--auth-token-file file] ...` — import or mirror a repository, and with
-  `--service` copy issues, PRs, releases and more.
+  `transfer <new-owner> [--team NAME]` (JSON adds `transfer_pending`),
+  `archive [--dry-run]`, `unarchive`.
+- `migrate [<clone-url>] [--service {git|gitea|gitlab|gogs|github|bitbucket}]
+  [--name NAME] [--owner OWNER] [--mirror] [--mirror-interval 8h] [--issues]
+  [--labels] [--milestones] [--pull-requests] [--releases] [--wiki] [--lfs]
+  [--lfs-endpoint URL] [--auth-user user] [--auth-password pass |
+  --auth-password-file file] [--auth-token-file file] [--server-path path]
+  [--timeout 10m] ...` — import or mirror a repository, and with `--service`
+  copy issues, PRs, releases and more (`bitbucket` requires Gitea 29 or newer).
+  `--server-path` imports from a Git repository on the Gitea server itself
+  (requires server permission).
 - `deploy-key {add|list|delete}` — repository-scoped SSH keys; `add ...
   --allow-write` lets the key push.
 
@@ -157,17 +164,36 @@ message, name, protected, required_approvals, sha, updated_at`.
 - `list [-L n] [--page n]`, `view <branch> [-w]`, `rename <branch> <new-name>`,
   `delete <branch>... [-y]`.
 - `protect <branch>... [--pattern glob] [--required-approvals n]
-  [--allow-push user|ORG/TEAM] [--status-check name] [--dismiss-stale-approvals]
-  [--block-on-rejected-reviews]` — by default nobody pushes directly and PRs
-  need one approval. `--pattern` protects every matching branch; existing rules
-  change only the named settings. An empty `--allow-push=` lets nobody push,
-  and an empty `--status-check=` stops requiring status checks. `--dry-run`
-  shows the update an existing rule would get.
+  [--allow-push user|ORG/TEAM] [--allow-delete user|ORG/TEAM]
+  [--status-check name] [--dismiss-stale-approvals]
+  [--block-on-rejected-reviews] [--require-merge-queue]
+  [--merge-queue-method {merge|rebase|rebase-merge|squash}]
+  [--merge-queue-grouping {allgreen|headgreen}] [--merge-queue-min-merge n]
+  [--merge-queue-max-merge n] [--merge-queue-max-build n]
+  [--merge-queue-wait duration] [--merge-queue-check-timeout duration]` — by
+  default nobody pushes directly and PRs need one approval. `--pattern` protects
+  every matching branch; existing rules change only the named settings. An empty
+  `--allow-push=` lets nobody push, an empty `--allow-delete=` lets nobody
+  delete, and an empty `--status-check=` stops requiring status checks.
+  `--merge-queue-wait` and `--merge-queue-check-timeout` take whole-minute
+  durations such as `10m`. `--allow-delete`, `--require-merge-queue`, and
+  `--merge-queue-*` require Gitea 29 or newer. `--dry-run` shows the update an
+  existing rule would get.
 - `unprotect <branch>... [-y]`.
 - `protection list` / `protection view <rule>` — the rules in the order Gitea
   applies them: branch or pattern, required approvals, who may push directly
   and required status checks. A branch is protected by the first matching rule.
-  Both require repository admin access.
+  Both require repository admin access. JSON: `approval_teams, approval_users,
+  approvals_restricted, block_admin_merge_override,
+  block_on_official_review_requests, block_on_outdated_branch,
+  block_on_rejected_reviews, created_at, delete_enabled, delete_restricted,
+  delete_teams, delete_users, dismiss_stale_approvals, force_push,
+  force_push_deploy_keys, force_push_restricted, force_push_teams,
+  force_push_users, ignore_stale_approvals, merge_queue, merge_queue_required,
+  merge_restricted, merge_teams, merge_users, protected_file_patterns,
+  push_deploy_keys, push_enabled, push_restricted, push_teams, push_users,
+  require_signed_commits, required_approvals, rule, status_check_required,
+  status_checks, unprotected_file_patterns, updated_at`.
 
 ```bash
 gt branch list
@@ -188,7 +214,8 @@ gt branch protection list
   offers, or print one. The names are the values of `repo create
   --gitignores`.
 - `license {list|view <key>}` — list the licenses Gitea offers, or print one.
-  The keys are the values of `repo create --license`.
+  The keys are the values of `repo create --license`. `view` JSON: `body,
+  implementation, key, name, url`.
 
 ```bash
 gt repo activity --date 2026-11-18
@@ -210,9 +237,9 @@ another. In a clone a path is relative to the working directory, otherwise to
 the repository root. Append
 `:LINE` or `:START-END` to a file path to select lines.
 
-Flags: `-a/--actions`, `-p/--projects`, `-r/--releases`, `-s/--settings`,
-`-w/--wiki`, `-b/--branch`, `-c/--commit [SHA]`, `-n/--no-browser` (print the
-URL only).
+Flags: `-a/--actions`, `--blame` (open a file's blame view), `-p/--projects`,
+`-r/--releases`, `-s/--settings`, `-w/--wiki`, `-b/--branch`, `-c/--commit
+[SHA]`, `-n/--no-browser` (print the URL only).
 
 ```bash
 gt browse

@@ -5,7 +5,8 @@ selection flags are in SKILL.md.
 
 ```text
 gt release <command>
-  asset  create  delete  download  edit  list  publish  upload  view
+  asset  create  delete  delete-asset  download  edit  list  publish  upload
+  view
 ```
 
 `release list` aliases `release ls`; `release create` aliases `release new`;
@@ -17,11 +18,14 @@ published_at, tag, target, title, url`.
 ## create
 
 `gt release create [<tag>] [<file>...]` with `-t/--title`, `-n/--notes`,
-`-F/--notes-file`, `-e/--editor`, `-d/--draft`, `-p/--prerelease`,
-`--target branch|commit` (for a new tag), `--asset File`, `--verify-tag`.
-Files after the tag are uploaded as assets; the title defaults to the tag.
-Without a tag and flags on a terminal, a form asks for the tag, title, notes,
-target, and draft/prerelease.
+`-F/--notes-file`, `--notes-from-tag`, `-e/--editor`, `-d/--draft`,
+`-p/--prerelease`, `--latest[={true|false|auto}]` (use `=` for non-default
+values such as `--latest=false` or `--latest=auto`; requires Gitea 29 or
+newer), `--target branch|commit` (for a new tag), `--asset File`, `--verify-tag`.
+`--notes-from-tag` appends an existing server tag's message (or a lightweight
+tag's commit message) to the notes. Files after the tag are uploaded as assets;
+the title defaults to the tag. Without a tag and flags on a terminal, a form
+asks for the tag, title, notes, target, and draft/prerelease.
 
 Release notes (`-n`/`--notes-file`) are normal paragraphs: do not hard-wrap them
 (see SKILL.md's "Writing text for Gitea").
@@ -39,7 +43,7 @@ gt release create v1.1.0-rc1 --target release/1.1 --draft --prerelease --title "
 ## upload / download
 
 - `upload <tag> <file>... [--name NAME] [--clobber]` — an asset of the same name
-  is replaced only with `--clobber`. JSON per asset: `created_at,
+  is replaced only with `--clobber`. JSON per asset: `created_at, digest,
   download_count, id, name, size, url`.
 - `download [<tag>] [<asset>...] [-A|--archive {zip|tar.gz}] [-p|--pattern glob]
   [-D|--dir dir] [-O|--output file|-] [--clobber] [--skip-existing]` — latest
@@ -54,7 +58,9 @@ gt release download v1.0.0 --archive zip
 ## asset
 
 `asset {list|upload|download|edit|delete}` — manage assets individually,
-addressed by their exact, case-sensitive name or by ID. `edit` renames.
+addressed by their exact, case-sensitive name or by ID. `edit` renames;
+`delete` accepts `--by-name` to match numeric names strictly as names.
+`gt release delete-asset <tag> <name>` deletes a single asset by name directly.
 
 ```bash
 gt release asset list v1.0.0
@@ -64,8 +70,10 @@ gt release asset edit v1.0.0 tool-linux --name gt-linux-amd64
 ## edit / publish / delete / list / view
 
 - `edit <tag>... [-t title] [-n notes] [-F notes-file] [-e] [-d] [-p]
-  [--tag new-tag] [--target ref]` — **without flags on a terminal, a form starts
-  from each release's current values and sends only what changed**. `--tag`
+  [--latest[={true|false|auto}]] [--tag new-tag] [--target ref]` — **without
+  flags on a terminal, a form starts from each release's current values and
+  sends only what changed**. `--latest` requires `=` for non-default values
+  (e.g. `--latest=false`, `--latest=auto`) and Gitea 29 or newer. `--tag`
   changes the tag of a single release. `--target` is refused for a published
   release whose tag already exists, which Gitea would not move.
 - `publish <tag>...` — publish draft releases.

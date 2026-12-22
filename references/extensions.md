@@ -33,10 +33,10 @@ the release, the `--pin` commit or the default branch, which must hold an
 executable `gt-NAME` at its root. The commit an install resolves is checked to
 be a full commit ID before it is shown or passed to git.
 
-`gt` checks a downloaded asset against the SHA-256 GitHub recorded for it, else
-against the release's `checksums.txt`. When the release publishes neither, `gt`
-asks with a default of no, or installs with `--yes`. It records the SHA-256 and
-refuses to run the extension once the executable changes.
+`gt` checks a downloaded asset against the SHA-256 GitHub or Gitea 29 recorded
+for it, else against the release's `checksums.txt`. When the release publishes
+neither, `gt` asks with a default of no, or installs with `--yes`. It records
+the SHA-256 and refuses to run the extension once the executable changes.
 
 - `--allow-credentials` gives the extension your Gitea token (see security).
 - `--compat-gh` lets the extension call `gh`, which `gt` answers for `gh api`,

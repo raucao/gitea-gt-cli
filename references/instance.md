@@ -7,7 +7,7 @@ Global flags are in SKILL.md.
 
 ```text
 gt webhook <command>
-  create  delete  edit  list  test  view
+  create  delete  delivery  edit  list  test  view
 ```
 
 Scope: repository (default), organization (`--org`), your account (`--account`),
@@ -19,13 +19,19 @@ Signing secrets and authorization headers are never shown.
 **JSON fields:** `active, branch_filter, content_type, created_at, events, id,
 name, type, updated_at, url`.
 
-- `create [<url>] [--type {gitea|gogs|slack|discord|dingtalk|telegram|msteams|feishu|matrix|wechatwork|packagist}]
+- `create [<url>] [--url URL]
+  [--type {gitea|gogs|slack|discord|dingtalk|telegram|msteams|feishu|matrix|wechatwork|packagist}]
   [--events push,issues,...] [--branch-filter glob] [--active[=false]] [--name NAME]
   [--secret-file file|-] [--authorization-header-file file|-] [--config k=v]`
-- `edit <id>` — only the flags you pass change; `--name NAME` renames the
-  webhook and `--name=` clears the name. Gitea drops the stored
+- `edit <id> [--url URL]` — only the flags you pass change; `--name NAME`
+  renames the webhook and `--name=` clears the name. Gitea drops the stored
   authorization header on every edit, so pass it again (or `--clear-authorization`).
   Signing secrets cannot be changed: recreate the webhook.
+- `delivery {list <webhook-id> [-L n] [--page n] | view <webhook-id> <uuid>}
+  [--reveal-url]` — inspect deliveries of repository webhooks (or organization
+  webhooks with `--org`); `list` aliases `ls`. Requires Gitea 29 or newer.
+  Gitea lists no deliveries for account or system webhooks. JSON: `delivered,
+  delivered_at, event, request, response, succeeded, uuid`.
 - `list [-L n] [--page n]` (alias `ls`), `view <id> [--reveal-url]`,
   `delete <id>`, `test <id>` — send a test push delivery (repository webhooks
   only).
@@ -237,8 +243,8 @@ gt completion <command>
   bash  fish  powershell  zsh
 ```
 
-Generate the shell completion script. Completion offers `--json`/`--csv` field
-names.
+Generate the shell completion script (supports `--no-descriptions`). Completion
+offers `--json`/`--csv` field names.
 
 ```bash
 gt completion bash > /etc/bash_completion.d/gt
@@ -259,22 +265,27 @@ restricted, url, username, visibility, website`.
 
 - `user {list|view|create|edit|delete|rename|key|badge}` — `user list [--query
   text] [-L n] [--page n]`, `user view <username>`,
-  `user create [<username>] [--email addr] [--password-file file]
-  [--full-name NAME] [--admin] [--must-change-password[=false]]
-  [--prohibit-login] [--restricted] [--visibility ...]`,
+  `user create [<username>] [--username NAME] [--email addr]
+  [--password-file file] [--full-name NAME] [--admin]
+  [--must-change-password[=false]] [--prohibit-login] [--restricted]
+  [--visibility ...]`,
   `user edit <username> [...]` (as above plus `--active[=false]`,
-  `--allow-*-`/`--max-repo-creation`, `--location`, `--website`),
+  `--allow-create-organization[=false]`, `--allow-git-hook[=false]`,
+  `--allow-import-local[=false]`, `--max-repo-creation`, `--description`,
+  `--location`, `--website`),
   `user delete <username> [--purge] [-y]`, `user rename <username>
   <new-username>`, `user key {create|delete}`, `user badge
-  {add|delete|list}`.
+  {add|delete|list}` (`badge list` JSON: `description, id, image_url, slug`).
 - `org {list|create}` — `org create <name> --owner USER [--full-name NAME]
   [-d description] [--location LOC] [--website URL]
   [--visibility {public|limited|private}]
   [--repo-admins-can-change-team-access[=false]]` creates an organization for a
   user; `org list` shows every organization. Unlike the admin endpoint, `gt`
   applies `--repo-admins-can-change-team-access`.
-- `cron {list|run <task>}` — list scheduled tasks or start one now.
-- `email list [--query text]` — email addresses of all accounts.
+- `cron {list|run <task>}` — list scheduled tasks (JSON: `exec_times, name,
+  next, prev, schedule`) or start one now.
+- `email list [--query text]` — email addresses of all accounts (JSON: `email,
+  primary, user_id, username, verified`).
 
 ```bash
 gt admin user list --query bob

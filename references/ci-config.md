@@ -52,12 +52,15 @@ secrets. `variable list` aliases `variable ls`; `variable delete` aliases
 **JSON fields:** `description, name, value`.
 
 - `set [<name>] [-b value] [-F file|-] [-d description] [-f|--env-file file|-]
-  [-o|--org ORG] [--account] [--dry-run]` — values must be valid UTF-8; encode
-  binary data, such as with base64.
+  [-o|--org ORG] [--account] [--global] [--dry-run]` — values must be valid
+  UTF-8; encode binary data, such as with base64.
 - `get <name> [...]` — print just the value (for scripts).
-- `view <name>` — value plus description.
-- `list [-L n] [--page n] [-o|--org ORG] [--account]` (alias `ls`)
-- `delete <name> [-o|--org ORG] [--account] [-y|--yes]` (alias `rm`)
+- `view <name> [...]` — value plus description.
+- `list [-L n] [--page n] [-o|--org ORG] [--account] [--global]` (alias `ls`)
+- `delete <name> [-o|--org ORG] [--account] [--global] [-y|--yes]` (alias `rm`)
+
+`--global` manages the instance's variables (administrators, requires Gitea 29
+or newer).
 
 ```bash
 gt variable set ENVIRONMENT --body staging

@@ -2,7 +2,7 @@
 
 End-to-end recipes for common tasks. For per-command flags and JSON fields, read
 the group file in this directory (listed in SKILL.md's command map). All flags
-are from `gt` 2.1.0; `gt <cmd> --help` is authoritative.
+are from `gt` 2.3.0; `gt <cmd> --help` is authoritative.
 
 ## Issue lifecycle
 
@@ -79,6 +79,7 @@ gt workflow run deploy.yml --ref main --field env=staging
 gt run list --workflow CI --branch main --status failure
 gt run watch 34 --timeout 10m && echo deployed
 gt run watch 34 --expect-head HEAD        # exit 6 if the run is for another commit
+gt run view 34 --log --exit-status        # exit 5 if the run or selected job failed
 gt run view 34 --log
 gt run logs 34 --job build --follow
 gt run logs 34 --failed --tail 50
@@ -86,9 +87,10 @@ gt run download 34 --name build --dir dist
 gt secret set DEPLOY_TOKEN
 ```
 
-`gt run watch` and `gt workflow run --follow` **exit 5 when the run completes
-without success**, so they chain well with `&&`; exit 1 means `gt` itself
-failed. See [actions.md](actions.md). Runners are in [runners.md](runners.md).
+`gt run watch`, `gt run view --exit-status`, and `gt workflow run --follow`
+**exit 5 when the run completes without success** (or fails), so they chain
+well with `&&`; exit 1 means `gt` itself failed. See [actions.md](actions.md).
+Runners are in [runners.md](runners.md).
 
 ## Projects
 
