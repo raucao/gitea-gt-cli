@@ -10,8 +10,8 @@ SKILL.md.
 ```text
 gt pr <command>
   attachment  backport  checkout  checks  clean  close  comment  create  delete
-  diff  edit  list  lock  merge  pin  ready  reopen  review  status  timeline
-  unlock  unpin  update-branch  view
+  diff  edit  list  lock  merge  pin  queue  ready  reopen  review  status
+  timeline  unlock  unpin  update-branch  view
 ```
 
 `pr list` aliases `pr ls`; `pr create` aliases `pr new`; `pr checkout` aliases
@@ -21,14 +21,15 @@ gt pr <command>
 `feature/login` or `bob:feature/login`). Without one, the PR of the current
 branch.
 
-**JSON fields (PR):** `assignees, author, base, body, comments, created_at,
-draft, due_date, head, head_remote_deleted, head_repo, head_sha, id, labels,
-locked, merge_commit_sha, mergeable, merged, merged_at, merged_by, milestone,
-number, pinned, review_decision, reviewer_teams, reviewers, reviews, state,
-title, updated_at, url`. `view` and `edit` add `blocked_by` and `blocks`. On
-`list`, `reviewers`, `reviewer_teams`, `reviews`, `review_decision` and
-`merged_by` cost extra requests and are fetched only when the output names
-them.
+**JSON fields (PR):** `assignees, author, auto_merge, base, body, comments,
+created_at, draft, due_date, head, head_remote_deleted, head_repo, head_sha,
+id, labels, locked, merge_commit_sha, mergeable, mergeable_state, merged,
+merged_at, merged_by, milestone, number, pinned, review_decision,
+reviewer_teams, reviewers, reviews, state, title, updated_at, url`. `view` adds
+`additions, blocked_by, blocks, changed_files, deletions`, and `edit` adds
+`blocked_by, blocks`. On `list`, `reviewers`, `reviewer_teams`, `reviews`,
+`review_decision` and `merged_by` cost extra requests and are fetched only when
+the output names them.
 
 ## list
 
@@ -89,11 +90,12 @@ gt pr create -t "Add login" -b "Closes #1" -B develop -r carol,acme/core -l enha
   tracking the head, so `git push` updates it. `--update` fast-forwards an
   existing branch and rejects divergence. JSON: `branch, commit, detached,
   remote, tracking`.
-- `diff [{N|url|branch}] [--name-only] [--name-status] [--stat]
+- `diff [{N|url|branch}] [--name-only] [--name-status] [--stat] [--patch]
   [--path pattern]... [-e|--exclude pattern]... [--color auto|always|never]
   [-w]` — clean diff when piped (`gt pr diff 13 | git apply`); colored and paged
-  on a terminal. `--path`/`--exclude` take a file, a `dir/` or a glob;
-  `--name-only`, `--name-status` and `--stat` summarize instead.
+  on a terminal. `--patch` writes a patch series for `git am`;
+  `--path`/`--exclude` take a file, a `dir/` or a glob; `--name-only`,
+  `--name-status` and `--stat` summarize instead.
 - `checks [{N|url|branch}] [--watch] [--required] [--interval d] [--timeout d]
   [-w]` — latest status of each check. `--required` shows and awaits only the
   checks required by the base branch's protection, and fails when it requires
@@ -125,7 +127,8 @@ For a PR merged outside Gitea, `--method manually-merged --commit SHA` marks it
 as merged by that commit of the base branch; the repository must allow it
 (`gt repo edit --allow-manual-merge`). Gitea does not verify the commit contains
 the PR's changes. Merging while an open issue blocks the PR names the blocking
-issues.
+issues. When the base branch requires a merge queue (Gitea 29 or newer), `gt pr
+merge` queues the PR instead of merging it directly.
 
 ```bash
 gt pr merge 13 --squash --delete-branch
@@ -140,17 +143,20 @@ Choose the type with `-a/--approve`, `-r/--request-changes` (needs a body), or
 `-c/--comment`. Flags: `-b/--body`, `-F/--body-file`, `-e/--editor`,
 `--pending` (save for later), `--commit sha`, `--dry-run`,
 `--comments-file file` (JSON array of `path`, `body`, `new_position` or
-`old_position`), `-y/--yes`. Subcommands: `create, list, view, delete, submit,
-request, cancel-request, comments, reply, resolve, unresolve, dismiss,
+`old_position`), `-y/--yes`. Subcommands: `create, list, view, edit, delete,
+submit, request, cancel-request, comments, reply, resolve, unresolve, dismiss,
 undismiss`. JSON: `author, body, comments_count, commit, dismissed, id,
 official, stale, state, submitted_at, team, url`.
 
-`request` and `cancel-request` take `-r/--reviewer` — users, or teams as
-`ORG/TEAM` of the repository's organization. `reply <number> <comment-id>`,
+`edit <number> <review-id>` replaces the body of a submitted review (requires
+Gitea 29 or newer; pending reviews change with `submit`). `request` and
+`cancel-request` take `-r/--reviewer` — users, or teams as `ORG/TEAM` of the
+repository's organization. `reply <number> <comment-id>`,
 `resolve`/`unresolve [... <comment-id>]`, and `dismiss`/`undismiss <number>
 <review-id>` act on inline conversations and reviews; `resolve`/`unresolve`
 check that the comment belongs to the pull request, and `comments` lists inline
-comments (`--review ID` limits them to one review).
+comments (`--review ID` limits them to one review; JSON: `author, body,
+created_at, id, line, old_line, path, resolver, review_id, updated_at, url`).
 
 On a terminal, no type opens an interactive review that can annotate the diff in
 your editor (lines you start with `#` become inline comments).
@@ -161,6 +167,31 @@ gt pr review 13 -r -b "Please hash the password"
 gt pr review 13 --pending --comments-file inline.json
 gt pr review submit 13 --approve
 gt pr review request 13 --reviewer acme/developers
+```
+
+## queue (Gitea 29 or newer)
+
+```text
+gt pr queue <command>
+  add  clear  list  remove  view
+```
+
+Manage the merge queue of pull requests for a base branch that requires one
+(configured with `gt branch protect --require-merge-queue`). JSON: `base,
+enqueued_at, enqueuer, head_sha, jump, merge_group_head_sha, number, position,
+state`.
+
+- `add [{PR}] [--match-head-commit SHA] [--jump]` — enqueue a PR;
+  `--match-head-commit` exits **6** if the head moved, and `--jump` puts it at
+  the front (requires repository admin access).
+- `list [<branch>] [-L n] [--page n]` (alias `ls`), `view [{PR}]`,
+  `remove [{PR}]` (alias `rm`), `clear [<branch>] [-y|--yes]` — default branch
+  when omitted.
+
+```bash
+gt pr queue add 13 --match-head-commit 4b825dc
+gt pr queue list
+gt pr queue remove 13
 ```
 
 ## backport
@@ -203,21 +234,27 @@ gt pr update-branch 13 --rebase
   remote_branch, remote_deleted, remote_skip_reason, remote_skipped,
   removed_remote`.
 - `ready [{...}] [--undo]` — mark ready/back to draft (toggles `WIP:`/`[WIP]`).
-- `comment [{...}]` — like `issue comment` (JSON: `author, body, created_at, id,
-  issue_number, updated_at, url`); subcommands `create|list|view|edit|delete`
-  and `attachment` for the files on a comment.
+- `comment [{...}] [--edit-last] [--create-if-none] [--delete-last]` — like
+  `issue comment` (JSON: `author, body, created_at, id, issue_number,
+  updated_at, url`); subcommands `create|list|view|edit|delete` and `attachment`
+  for the files on a comment.
 - `edit [{...}]` — change title, body, base, reviewers, labels, assignees,
-  milestone, draft state or due date. Relative add/remove flags
-  (`--add-reviewer`/`--remove-reviewer`, `--add-blocked-by`,
-  `--remove-blocked-by`, `--add-blocking`, `--remove-blocking`, …), or
-  `--set-*` to replace; `--allow-maintainer-edit[=false]`, `--draft`,
-  `--ready`. The head branch of the pull request cannot be its new base.
-  Reviewers can be teams as `ORG/TEAM`. **Without flags on a
+  milestone, projects, draft state or due date. Relative add/remove flags
+  (`--add-reviewer`/`--remove-reviewer`, `--add-label`/`--remove-label`,
+  `--add-assignee`/`--remove-assignee`, `--remove-milestone`,
+  `--add-project`/`--remove-project`, `--add-blocked-by`/`--remove-blocked-by`,
+  `--add-blocking`/`--remove-blocking`), or `--set-*` to replace
+  (`--set-labels`, `--set-assignees`); `--allow-maintainer-edit[=false]`,
+  `--draft`, `--ready`. The head branch of the pull request cannot be its new
+  base. Reviewers can be teams as `ORG/TEAM`. **Without flags on a
   terminal a form starts from the current values and sends only what changed**.
 - `lock [{...}] [-r reason]` / `unlock`, `pin` / `unpin`, `delete` (alias `rm`)
   — moderation and removal. `delete` keeps the branches; a branch names only an
   open PR, so a closed or merged one needs its number or URL.
-- `view [{...}] [-c|--comments] [-w]`, `close`, `reopen`, `timeline`,
+- `view [{...}] [-c|--comments] [-w]`, `close`, `reopen`, `timeline` (JSON:
+  `assignee, assignee_team, author, body, created_at, deadline,
+  dependent_issue, duration, id, label, label_added, milestone, new_title,
+  old_deadline, old_milestone, old_title, removed_assignee, type, url`),
   `attachment`. `view` tells a deleted head branch or open blockers apart from
   merge conflicts.
 
@@ -233,9 +270,10 @@ gt pr clean 13
 ## attachment / comment attachment
 
 `pr attachment {list|view|upload|download|edit|delete}` manages the files
-attached to a PR, addressed by the PR number and the attachment ID. `pr comment
-attachment {...}` does the same for the files attached to a comment, addressed
-by the comment ID and the attachment ID. `edit` renames.
+attached to a PR, addressed by the PR number and the attachment ID (`download`
+accepts `--clobber` and `--skip-existing`). `pr comment attachment {...}` does
+the same for the files attached to a comment, addressed by the comment ID and
+the attachment ID. `edit` renames.
 
 ```bash
 gt pr attachment list 13

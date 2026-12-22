@@ -122,16 +122,20 @@ gt issue move 47 in-progress --project Roadmap
   comments, attachments and time tracking. Needs the permission to delete
   issues; this cannot be undone, so prefer `close` unless removal is intended.
 - `comment {N} [-b text] [-F file] [-e] [--attachment File] [--edit-last]
-  [--delete-last]`; subcommands `create|list|view|edit|delete`, plus
-  `attachment` for the files on a comment. JSON: `author, body, created_at, id,
-  issue_number, updated_at, url`.
-- `timeline {N} [-L n] [--page n]` — comments and changes, oldest first.
+  [--create-if-none] [--delete-last]`; subcommands
+  `create|list|view|edit|delete`, plus `attachment` for the files on a comment.
+  `--create-if-none` requires `--edit-last`. JSON: `author, body, created_at,
+  id, issue_number, updated_at, url`.
+- `timeline {N} [-L n] [--page n]` — comments and changes, oldest first. JSON:
+  `assignee, assignee_team, author, body, created_at, deadline,
+  dependent_issue, duration, id, label, label_added, milestone, new_title,
+  old_deadline, old_milestone, old_title, removed_assignee, type, url`.
 - `view {N} [-c|--comments] [-w]`
 - `attachment {list|view|upload|download|edit|delete}` — files attached to the
   issue, addressed by the issue number and the attachment ID. JSON:
-  `created_at, download_count, id, name, size, url`. `upload ... [--name NAME]`,
-  `download ... [-O file|-] [-D dir] [--clobber] [--skip-existing]`, `edit ...
-  --name NAME` renames.
+  `created_at, digest, download_count, id, name, size, url`. `upload ...
+  [--name NAME]`, `download ... [-O file|-] [-D dir] [--clobber]
+  [--skip-existing]`, `edit ... --name NAME` renames.
 
 ```bash
 gt issue view 12 --comments
@@ -146,7 +150,7 @@ gt issue attachment download 12 9 -O - | less
 
 ```text
 gt label <command>
-  create  delete  edit  export  import  list
+  clone  create  delete  edit  export  import  list
 ```
 
 Scope with `--org organization` for organization labels; otherwise the
@@ -162,6 +166,9 @@ JSON: `color, description, exclusive, id, is_archived, name`.
   [--order {asc|desc}] [-w|--web]` — Gitea has no search or sort for labels, so
   `--search`, `--sort` and `--order desc` make `gt` read every label and do it
   locally. `--web` opens the label page and takes no other flag but `--org`.
+- `clone <owner/repo> [-f|--force]` — copy labels from another repository on
+  this instance into the current repository, `--repo` or `--org`; existing names
+  are skipped unless `--force` updates them.
 - `delete`
 - `export [-O|--output file]` and `import <file> [-f|--force]` — a label file,
   one label per line: `#color name ;description ;flags` (flags are `exclusive`

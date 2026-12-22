@@ -51,18 +51,20 @@ is set.
 
 ### status / token / switch / setup-git / logout / refresh
 
-- `status [--verify] [--json fields]` — accounts per instance, active one,
-  method. Fails with exit **4** when there is no account, the credential is
-  missing/rejected, or the token lacks a needed scope, and **1** when `--verify`
-  gets no answer; with `--json` it exits 0 either way, so read
-  `credential_available`, `verified`, `error`. JSON fields: `active,
-  credential_available, credential_store, error, expires_at,
-  git_credential_helper, host, method, scopes, user, verified`.
+- `status [--active] [--verify] [--json fields]` — accounts per instance, active
+  one (only the active account or `GITEA_TOKEN` with `--active`), method. Fails
+  with exit **4** when there is no account, the credential is missing/rejected,
+  or the token lacks a needed scope, and **1** when `--verify` gets no answer;
+  with `--json` it exits 0 either way, so read `credential_available`,
+  `verified`, `error`. JSON fields: `active, credential_available,
+  credential_store, error, expires_at, git_credential_helper, host, method,
+  scopes, user, verified`.
 - `token` — print the active token (refreshing an expiring OAuth token). SSH-key
   accounts have no token.
 - `switch` — change the active account of an instance.
-- `setup-git [--keep-helpers] [--local]` — configure git to ask `gt` for
-  credentials. Other credential helpers are turned off for the instance unless
+- `setup-git [--all] [--keep-helpers] [--local]` — configure git to ask `gt` for
+  credentials. `--all` configures every logged-in instance that has a token
+  account. Other credential helpers are turned off for the instance unless
   `--keep-helpers`; `--local` configures only the current repository.
 - `logout`, `refresh`.
 
@@ -79,7 +81,7 @@ curl -H "Authorization: token $(gt auth token)" https://gitea.com/api/v1/user
   its instance for the active account too; it must belong to the account
   `--user`/`GITEA_CLI_USER` names.
 - In Gitea Actions, `GITEA_TOKEN` is enough: `gt` picks the instance from the
-  job (`GITEA_SERVER_URL`), like `gh` on GitHub.
+  job (`GITEA_SERVER_URL`, else `GITHUB_SERVER_URL`), like `gh` on GitHub.
 - **Narrowly scoped tokens:** without `read:user`, every command that does not
   need to know whose token it is runs (including the git credential helper),
   while `@me`, `--user`, a repository named without its owner and commands about

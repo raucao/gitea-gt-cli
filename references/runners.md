@@ -7,7 +7,7 @@ selection flags are in SKILL.md.
 
 ```text
 gt runner <command>
-  delete  disable  enable  list  token  view
+  delete  disable  enable  group  list  token  view
 ```
 
 `runner list` aliases `runner ls`; `runner delete` aliases `runner rm`.
@@ -18,7 +18,8 @@ gt runner <command>
 the organization and instance runners that also take a repository's jobs;
 `--global` shows every runner.
 
-**JSON fields:** `busy, disabled, ephemeral, id, labels, name, status`.
+**JSON fields:** `busy, disabled, ephemeral, id, labels, name, runner_group_id,
+status`.
 
 > A runner's registration token is a secret: anyone with it can register a
 > runner that then receives the jobs and secrets of that scope. Treat the text
@@ -26,7 +27,9 @@ the organization and instance runners that also take a repository's jobs;
 
 ## list / view
 
-- `list [--disabled | --enabled] [-L n] [--page n]`.
+- `list [--disabled | --enabled] [--group id] [-L n] [--page n]` — `--group`
+  keeps only runners in that runner group, with `--org` or `--global` (requires
+  Gitea 29 or newer).
 - `view <id>`.
 
 ```bash
@@ -60,6 +63,23 @@ reset in the web interface. JSON field: `token`.
 gt runner token
 gitea-runner register --no-interactive --instance https://gitea.example.com \
   --token "$(gt runner token --org acme)"
+```
+
+## group (Gitea 29 or newer)
+
+`gt runner group {list|view|token}` views runner groups of an organization
+(`--org`) or of the whole instance (`--global`, administrators), and prints the
+registration token for one. An organization also lists instance groups it may
+use, marked as `inherited`. Treat `runner group token` output as a secret.
+
+**JSON fields:** `allows_public_repositories, default, id, inherited, name,
+visibility`; `token` returns `token`.
+
+```bash
+gt runner group list --org acme
+gt runner group view 2 --org acme
+gt runner group token 2 --org acme
+gt runner list --org acme --group 2
 ```
 
 Runners interact with runs covered in [actions.md](actions.md).

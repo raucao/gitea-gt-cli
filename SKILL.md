@@ -3,9 +3,9 @@ name: gitea-gt-cli
 description: "Gitea CLI (gt) reference for working with Gitea from the terminal: repositories, branches, commits, tags, issues, pull requests, reviews, releases, projects, Actions runs/workflows/runners, secrets, variables, packages, organizations, extensions, agent skills, and auth. Use when managing Gitea with the `gt` command (the official successor to `tea`), or when a task mentions Gitea repos, issues, PRs, commits, tags, projects, Actions, or authentication."
 license: Unlicense
 metadata:
-  version: "2.1.0"
+  version: "2.3.0"
   upstream: https://gitea.com/gitea/cli
-  gt-version: ">=2.1.0"
+  gt-version: ">=2.3.0"
   gitea-version: ">=28"
 ---
 
@@ -18,8 +18,11 @@ surface grouped by resource (singular, like `gh`), and lives at
 issues, pull requests, projects, releases, Actions, packages and the rest of
 Gitea from the terminal, and behaves the same at your desk and in CI.
 
-- **Version covered:** `gt` 2.1.0 (2026-11-30).
-- **Requires:** Gitea **28 or newer**; older versions are not supported.
+- **Version covered:** `gt` 2.3.0 (2026-12-18).
+- **Requires:** Gitea **28 or newer**; older versions are not supported. Some
+  features (such as merge queues, code search, runner groups, workflow sources,
+  webhook deliveries, global variables, project workflows and `pr review edit`)
+  require Gitea **29 or newer**.
 - **Stability (2.x):** `gt` follows semantic versioning. Within `2.x` it will
   not remove or rename commands, flags, `--json` fields, exit codes or
   `GITEA_CLI_*` variables, nor change their meaning; new ones may appear in any
@@ -209,8 +212,8 @@ change the clone or `gt`'s settings, such as `pr create`, `repo clone` and
 | 2 | usage error (unknown command/flag, bad argument) |
 | 3 | canceled (declined confirmation, Esc, timeout) |
 | 4 | authentication missing or rejected, or the token lacks a required scope |
-| 5 | `run watch` / `workflow run --follow`: run finished without success |
-| 6 | `run watch --expect-head`: run is for another commit; `pr merge --match-head-commit`: head moved |
+| 5 | `run view --exit-status`: run or selected job failed; `run watch` / `workflow run --follow`: run finished without success |
+| 6 | `run watch --expect-head`: run is for another commit; `pr merge` / `pr queue add --match-head-commit`: head moved |
 | 8 | `gt pr checks`: some checks still pending |
 | 130 | interrupted with Ctrl-C |
 
@@ -282,7 +285,8 @@ the old names (`gt pulls` suggests `pr`).
   failed — chain `gt pr checks 13 --watch && gt pr merge 13`.
 - **`gt run watch`** exits **5** when the run finishes without success and **1**
   when `gt` itself failed; `--expect-head` makes it exit **6** for a run of
-  another commit. `gt workflow run --follow` also exits 5 on a failed run.
+  another commit. `gt run view --exit-status` and `gt workflow run --follow`
+  also exit 5 on failure.
 - **First-run auth in CI** fails with exit **4**; set `GITEA_TOKEN` and
   `GITEA_INSTANCE_URL` (or just `GITEA_TOKEN` in Gitea Actions), or
   `gt auth login --with-token`.

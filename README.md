@@ -45,7 +45,7 @@ The skill is the repository root:
 │   ├── actions.md            # run, workflow
 │   ├── runners.md            # runner
 │   ├── ci-config.md          # secret, variable, package
-│   ├── discovery.md          # activity, search, status, notification, time
+│   ├── discovery.md          # activity, search (incl. code), status, notification, time
 │   ├── instance.md           # config, api, alias, completion, schema, webhook, wiki, ssh-key, gpg-key, admin
 │   ├── skills.md             # skill (install, list, preview, update) — preview
 │   └── extensions.md         # extension, upgrade
@@ -58,8 +58,10 @@ so the agent loads only the detail it needs.
 
 ## Requirements
 
-- `gt` 2.1.0 or newer (`gt version`)
-- A Gitea instance running **28 or newer**
+- `gt` 2.3.0 or newer (`gt version`)
+- A Gitea instance running **28 or newer** (**29 or newer** for merge queues,
+  code search, runner groups, workflow sources, webhook deliveries, global
+  variables, project workflows, and `pr review edit`)
 
 Install `gt` itself from the official source:
 [gitea.com/gitea/cli](https://gitea.com/gitea/cli) (releases, install script and

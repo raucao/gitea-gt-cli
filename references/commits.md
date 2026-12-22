@@ -53,8 +53,9 @@ gt commit diff 3f2a9c1 --patch > fix.patch
 
 `compare {<base>...<head> | <base> <head>}` — the commits `<head>` has that
 `<base>` does not, i.e. what a pull request into `<base>` would bring. More than
-one `...` segment is refused before any request. JSON:
-`base, commits, head, total_commits`.
+one `...` segment is refused before any request. On Gitea 29 or newer, the
+merge base is included as `merge_base_commit`. JSON: `base, commits, head,
+merge_base_commit, total_commits`.
 
 ```bash
 gt commit compare main...feature/login
@@ -130,7 +131,8 @@ When a rule exists, the lists named by the flags are replaced and the other one
 stays. An empty `--allow-user=` removes every user; a rule that lists nobody
 stops everyone from creating matching tags.
 
-- `protect <pattern>... [...]`, `unprotect <pattern>...`, `protection list`.
+- `protect <pattern>... [...]`, `unprotect <pattern>...`, `protection list`
+  (JSON: `created_at, id, name_pattern, teams, updated_at, users`).
 
 ```bash
 gt tag protect 'v*' --allow-team release

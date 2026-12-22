@@ -41,9 +41,11 @@ gt run list --since 24h --json id,status,conclusion,workflow
 
 ### view / watch
 
-- `view [<run-id>] [-j|--job name|ID] [--log] [--log-failed] [--no-jobs] [-w]`
-  — run, jobs and steps; `--job` one job, `--log` every job's log (or one job's),
-  `--log-failed` the failed steps of failed and canceled jobs.
+- `view [<run-id>] [-a|--attempt n] [-j|--job name|ID] [--log] [--log-failed]
+  [--no-jobs] [--exit-status] [-w]` — run, jobs and steps; `--attempt` picks an
+  earlier attempt (or pass a `/attempts/N` URL), `--job` one job, `--log` every
+  job's log (or one job's), `--log-failed` the failed steps of failed and
+  canceled jobs, `--exit-status` exits **5** if the run or selected job failed.
 - `watch [<run-id>] [-i|--interval 3s] [--timeout 1h] [--expect-head commit]` —
   refresh until done; **exits 5 when the run completes without success**, **3
   when `--timeout` expires**, and **1 when `gt` itself fails**. It keeps polling
@@ -118,7 +120,7 @@ gt run rerun 34 --failed
 
 ```text
 gt workflow <command>
-  disable  enable  list  run  view
+  disable  enable  list  run  source  view
 ```
 
 `workflow list` aliases `workflow ls`.
@@ -158,4 +160,21 @@ gt workflow run nightly --follow
 gt workflow view CI
 gt workflow view ci.yml --yaml --ref feature/login
 gt workflow disable Nightly
+```
+
+### source (Gitea 29 or newer)
+
+`gt workflow source {list|add|remove} [--org ORG | --account | --global]`
+manages scoped workflow sources whose workflows run for every repository of
+that scope, alongside each repository's own workflows. `--global` requires an
+administrator. `list` aliases `ls`; `remove` accepts `-y/--yes`.
+
+A source repository is named as `OWNER/NAME` (or just `NAME` with `--org` or
+`--account`, when it belongs to that scope). `list` returns repository JSON
+fields (see [repos.md](repos.md)).
+
+```bash
+gt workflow source list --org acme
+gt workflow source add acme/ci-templates --org acme
+gt workflow source remove acme/ci-templates --org acme
 ```
